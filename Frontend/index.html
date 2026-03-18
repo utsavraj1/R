@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Banking Focus Challenge — Interactive Engagement Activity</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       🆕 DHANUSH WAITING OVERLAY
+       Shown when player_locked = false
+  ═══════════════════════════════════════════ -->
+  <div class="dhanush-overlay" id="dhanushOverlay">
+    <div class="dhanush-overlay__box">
+      <div class="dhanush-overlay__icon">🏹</div>
+      <h2 class="dhanush-overlay__title">Hold Your Dhanush!</h2>
+      <p class="dhanush-overlay__sub">Raise your bow in front of the camera</p>
+      <p class="dhanush-overlay__hint">Stand 1.5 – 2 metres away</p>
+      <div class="dhanush-overlay__scan">
+        <span class="scan-dot"></span>
+        <span>Scanning for bow…</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       HEADER
+  ═══════════════════════════════════════════ -->
+  <header class="hdr">
+    <div class="hdr__logo">🏹 Banking Focus Challenge</div>
+    <div class="hdr__tagline">Focus · Precision · Aspiration</div>
+
+    <!-- 🆕 PLAYER LOCK INDICATOR -->
+    <div class="lock-indicator" id="lockIndicator">
+      <span class="lock-dot" id="lockDot"></span>
+      <span class="lock-text" id="lockText">Scanning for Dhanush…</span>
+    </div>
+
+    <!-- Gesture status -->
+    <div class="hdr__status" id="gestureStatus">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="statusText">Waiting for gesture…</span>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════
+       MAIN ARENA
+  ═══════════════════════════════════════════ -->
+  <main class="arena">
+
+    <!-- Aspiration Targets -->
+    <div class="cards-grid">
+
+      <div class="card" id="card-0" data-index="0">
+        <div class="card__index">01</div>
+        <div class="card__icon">🏠</div>
+        <div class="card__title">Dream Home</div>
+        <div class="card__rate">Target 01</div>
+        <div class="card__tag">Home Ownership Aspiration</div>
+        <div class="card__target-ring"></div>
+      </div>
+
+      <div class="card" id="card-1" data-index="1">
+        <div class="card__index">02</div>
+        <div class="card__icon">🛡️</div>
+        <div class="card__title">Secure Future</div>
+        <div class="card__rate">Target 02</div>
+        <div class="card__tag">Protection And Stability</div>
+        <div class="card__target-ring"></div>
+      </div>
+
+      <div class="card" id="card-2" data-index="2">
+        <div class="card__index">03</div>
+        <div class="card__icon">💼</div>
+        <div class="card__title">Business Growth</div>
+        <div class="card__rate">Target 03</div>
+        <div class="card__tag">Scale And Expand</div>
+        <div class="card__target-ring"></div>
+      </div>
+
+      <div class="card" id="card-3" data-index="3">
+        <div class="card__index">04</div>
+        <div class="card__icon">🏦</div>
+        <div class="card__title">Premium Banking</div>
+        <div class="card__rate">Target 04</div>
+        <div class="card__tag">Exclusive Banking Experience</div>
+        <div class="card__target-ring"></div>
+      </div>
+
+    </div>
+
+    <!-- Flying Arrow -->
+    <div class="arrow-el" id="arrowEl" aria-hidden="true">
+      <svg viewBox="0 0 80 16" xmlns="http://www.w3.org/2000/svg">
+        <line x1="4" y1="8" x2="64" y2="8" stroke="#F0B429" stroke-width="2.5" stroke-linecap="round"/>
+        <polygon points="64,3 80,8 64,13" fill="#F0B429"/>
+        <polygon points="0,3 10,8 0,13" fill="#E07B39" opacity="0.8"/>
+        <line x1="4" y1="8" x2="0" y2="3" stroke="#E07B39" stroke-width="1.5"/>
+        <line x1="4" y1="8" x2="0" y2="13" stroke="#E07B39" stroke-width="1.5"/>
+      </svg>
+    </div>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════
+       SIDEBAR
+  ═══════════════════════════════════════════ -->
+  <aside class="sidebar">
+
+    <!-- Webcam preview -->
+    <div class="cam-box">
+      <div class="cam-box__label">📷 Live Camera</div>
+      <img
+        id="camFeed"
+        class="cam-feed"
+        src="http://localhost:5000/video-feed"
+        alt="Camera feed"
+        onerror="this.style.display='none'; document.getElementById('camError').style.display='flex'"
+      />
+      <div class="cam-error" id="camError">
+        <span>⚠️ Camera offline</span>
+        <small>Start app.py to connect</small>
+      </div>
+    </div>
+
+    <!-- 🆕 YOLOv8 DETECTION STATS -->
+    <div class="yolo-box">
+      <div class="yolo-box__label">YOLOv8 Detection</div>
+
+      <div class="yolo-row">
+        <span class="yolo-row__key">People detected</span>
+        <span class="yolo-row__val" id="peopleCount">0</span>
+      </div>
+
+      <div class="yolo-row">
+        <span class="yolo-row__key">Bow confidence</span>
+        <span class="yolo-row__val" id="bowConfPct">0%</span>
+      </div>
+      <div class="bow-conf-track">
+        <div class="bow-conf-fill" id="bowConfBar"></div>
+      </div>
+
+      <div class="yolo-row" style="margin-top:8px">
+        <span class="yolo-row__key">Player lock</span>
+        <span class="lock-badge" id="lockBadge">OFF</span>
+      </div>
+    </div>
+
+    <!-- Gesture guide -->
+    <div class="guide-box">
+      <div class="guide-box__label">Gesture Guide</div>
+      <div class="guide-step" id="gs-idle">
+        <span class="guide-step__icon">🧍</span>
+        <span>Stand upright — IDLE</span>
+      </div>
+      <div class="guide-step" id="gs-aim">
+        <span class="guide-step__icon">🎯</span>
+        <span>Raise both arms — AIM</span>
+      </div>
+      <div class="guide-step" id="gs-draw">
+        <span class="guide-step__icon">💪</span>
+        <span>Pull string back — DRAW</span>
+      </div>
+      <div class="guide-step" id="gs-release">
+        <span class="guide-step__icon">🏹</span>
+        <span>Release! — FIRE</span>
+      </div>
+    </div>
+
+    <!-- Score -->
+    <div class="score-box">
+      <div class="score-box__label">Aspirations Hit</div>
+      <div class="score-box__value" id="scoreValue">0</div>
+    </div>
+
+  </aside>
+
+  <!-- ═══════════════════════════════════════════
+      ASPIRATION INFO MODAL
+  ═══════════════════════════════════════════ -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true">
+    <div class="celebration-layer" id="celebrationLayer" aria-hidden="true"></div>
+    <div class="modal" id="modal">
+
+      <button class="modal__close" id="modalClose" aria-label="Close">✕</button>
+
+      <div class="modal__hit-banner">
+        <span class="modal__arrow-icon">🎉</span>
+        <span class="modal__hit-text">Congratulations!</span>
+      </div>
+
+      <div class="modal__icon" id="modalIcon"></div>
+      <h2 class="modal__title" id="modalTitle"></h2>
+      <div class="modal__subtitle" id="modalSubtitle"></div>
+      <div class="modal__stats" id="modalStats"></div>
+      <div class="modal__desc" id="modalDesc"></div>
+      <div class="modal__features" id="modalFeatures"></div>
+
+      <button class="modal__btn" id="modalNext">Next Target 🏹</button>
+
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
